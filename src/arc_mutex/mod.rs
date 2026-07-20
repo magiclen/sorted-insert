@@ -10,11 +10,11 @@ pub trait SortedInsertArcMutexBasic<T> {
 }
 
 pub trait SortedInsertArcMutexBy<T>: SortedInsertArcMutexBasic<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_by<F: FnMut(&Arc<Mutex<T>>, &T) -> bool>(
         &mut self,
@@ -37,11 +37,11 @@ pub trait SortedInsertArcMutexBy<T>: SortedInsertArcMutexBasic<T> {
 }
 
 pub trait SortedInsertArcMutexByKey<T>: SortedInsertArcMutexBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -60,11 +60,11 @@ pub trait SortedInsertArcMutexByKey<T>: SortedInsertArcMutexBy<T> {
         })
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -85,21 +85,21 @@ pub trait SortedInsertArcMutexByKey<T>: SortedInsertArcMutexBy<T> {
 }
 
 pub trait SortedInsertArcMutex<T: Ord>: SortedInsertArcMutexByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc(&mut self, element: Arc<Mutex<T>>) -> usize {
         self.sorted_insert_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc(&mut self, element: Arc<Mutex<T>>) -> usize {
         self.sorted_insert_desc_by_key(element, |element| element)
@@ -107,11 +107,11 @@ pub trait SortedInsertArcMutex<T: Ord>: SortedInsertArcMutexByKey<T> {
 }
 
 pub trait SortedInsertBinaryArcMutexBy<T>: SortedInsertArcMutexBy<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     fn sorted_insert_binary_by<F: FnMut(&Arc<Mutex<T>>, &T) -> Ordering>(
         &mut self,
         element: Arc<Mutex<T>>,
@@ -136,11 +136,11 @@ pub trait SortedInsertBinaryArcMutexBy<T>: SortedInsertArcMutexBy<T> {
 }
 
 pub trait SortedInsertBinaryArcMutexByKey<T>: SortedInsertBinaryArcMutexBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_binary_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -159,11 +159,11 @@ pub trait SortedInsertBinaryArcMutexByKey<T>: SortedInsertBinaryArcMutexBy<T> {
         })
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_binary_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -184,21 +184,21 @@ pub trait SortedInsertBinaryArcMutexByKey<T>: SortedInsertBinaryArcMutexBy<T> {
 }
 
 pub trait SortedInsertBinaryArcMutex<T: Ord>: SortedInsertBinaryArcMutexByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc_binary(&mut self, element: Arc<Mutex<T>>) -> usize {
         self.sorted_insert_binary_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc_binary(&mut self, element: Arc<Mutex<T>>) -> usize {
         self.sorted_insert_binary_desc_by_key(element, |element| element)

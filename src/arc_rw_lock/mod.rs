@@ -10,11 +10,11 @@ pub trait SortedInsertArcRwLockBasic<T> {
 }
 
 pub trait SortedInsertArcRwLockBy<T>: SortedInsertArcRwLockBasic<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_by<F: FnMut(&Arc<RwLock<T>>, &T) -> bool>(
         &mut self,
@@ -37,11 +37,11 @@ pub trait SortedInsertArcRwLockBy<T>: SortedInsertArcRwLockBasic<T> {
 }
 
 pub trait SortedInsertArcRwLockByKey<T>: SortedInsertArcRwLockBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -49,17 +49,22 @@ pub trait SortedInsertArcRwLockByKey<T>: SortedInsertArcRwLockBy<T> {
         mut f: F,
     ) -> usize {
         self.sorted_insert_by(element.clone(), |e, element_t| {
-            let e_guard = e.read().unwrap();
+            // if the element is the same as the one being inserted, we can skip the comparison, in order to avoid deadlocks
+            if Arc::ptr_eq(e, &element) {
+                true
+            } else {
+                let e_guard = e.read().unwrap();
 
-            f(&*e_guard) <= f(element_t)
+                f(&*e_guard) <= f(element_t)
+            }
         })
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -67,29 +72,34 @@ pub trait SortedInsertArcRwLockByKey<T>: SortedInsertArcRwLockBy<T> {
         mut f: F,
     ) -> usize {
         self.sorted_insert_by(element.clone(), |e, element_t| {
-            let e_guard = e.read().unwrap();
+            // if the element is the same as the one being inserted, we can skip the comparison, in order to avoid deadlocks
+            if Arc::ptr_eq(e, &element) {
+                true
+            } else {
+                let e_guard = e.read().unwrap();
 
-            f(&*e_guard) >= f(element_t)
+                f(&*e_guard) >= f(element_t)
+            }
         })
     }
 }
 
 pub trait SortedInsertArcRwLock<T: Ord>: SortedInsertArcRwLockByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc(&mut self, element: Arc<RwLock<T>>) -> usize {
         self.sorted_insert_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc(&mut self, element: Arc<RwLock<T>>) -> usize {
         self.sorted_insert_desc_by_key(element, |element| element)
@@ -97,11 +107,11 @@ pub trait SortedInsertArcRwLock<T: Ord>: SortedInsertArcRwLockByKey<T> {
 }
 
 pub trait SortedInsertBinaryArcRwLockBy<T>: SortedInsertArcRwLockBy<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     fn sorted_insert_binary_by<F: FnMut(&Arc<RwLock<T>>, &T) -> Ordering>(
         &mut self,
         element: Arc<RwLock<T>>,
@@ -126,11 +136,11 @@ pub trait SortedInsertBinaryArcRwLockBy<T>: SortedInsertArcRwLockBy<T> {
 }
 
 pub trait SortedInsertBinaryArcRwLockByKey<T>: SortedInsertBinaryArcRwLockBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_binary_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -138,17 +148,22 @@ pub trait SortedInsertBinaryArcRwLockByKey<T>: SortedInsertBinaryArcRwLockBy<T> 
         mut f: F,
     ) -> usize {
         self.sorted_insert_binary_by(element.clone(), |e, element_t| {
-            let e_guard = e.read().unwrap();
+            // if the element is the same as the one being inserted, we can skip the comparison, in order to avoid deadlocks
+            if Arc::ptr_eq(e, &element) {
+                Ordering::Equal
+            } else {
+                let e_guard = e.read().unwrap();
 
-            f(&*e_guard).cmp(f(element_t))
+                f(&*e_guard).cmp(f(element_t))
+            }
         })
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_binary_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -156,29 +171,34 @@ pub trait SortedInsertBinaryArcRwLockByKey<T>: SortedInsertBinaryArcRwLockBy<T> 
         mut f: F,
     ) -> usize {
         self.sorted_insert_binary_by(element.clone(), |e, element_t| {
-            let e_guard = e.read().unwrap();
+            // if the element is the same as the one being inserted, we can skip the comparison, in order to avoid deadlocks
+            if Arc::ptr_eq(e, &element) {
+                Ordering::Equal
+            } else {
+                let e_guard = e.read().unwrap();
 
-            f(element_t).cmp(f(&*e_guard))
+                f(element_t).cmp(f(&*e_guard))
+            }
         })
     }
 }
 
 pub trait SortedInsertBinaryArcRwLock<T: Ord>: SortedInsertBinaryArcRwLockByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_asc_binary(&mut self, element: Arc<RwLock<T>>) -> usize {
         self.sorted_insert_binary_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     ///
-    /// ## Safety
+    /// ## Panics
     ///
-    /// This function will panic if the element is locked.
+    /// This function will panic if any involved lock is poisoned.
     #[inline]
     fn sorted_insert_desc_binary(&mut self, element: Arc<RwLock<T>>) -> usize {
         self.sorted_insert_binary_desc_by_key(element, |element| element)

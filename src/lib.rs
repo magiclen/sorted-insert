@@ -76,7 +76,7 @@ pub trait SortedInsertBasic<T> {
 }
 
 pub trait SortedInsertBy<T>: SortedInsertBasic<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_by<F: FnMut(&T, &T) -> bool>(&mut self, element: T, mut f: F) -> usize {
         let index = self.get_sorted_insert_index_by(|e| f(e, &element));
@@ -91,7 +91,7 @@ pub trait SortedInsertBy<T>: SortedInsertBasic<T> {
 }
 
 pub trait SortedInsertByKey<T>: SortedInsertBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -101,7 +101,7 @@ pub trait SortedInsertByKey<T>: SortedInsertBy<T> {
         self.sorted_insert_by(element, |e, element| f(e) <= f(element))
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -113,20 +113,21 @@ pub trait SortedInsertByKey<T>: SortedInsertBy<T> {
 }
 
 pub trait SortedInsert<T: Ord>: SortedInsertByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_asc(&mut self, element: T) -> usize {
         self.sorted_insert_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use linear search to find the index where a matching element could be inserted.
+    #[inline]
     fn sorted_insert_desc(&mut self, element: T) -> usize {
         self.sorted_insert_desc_by_key(element, |element| element)
     }
 }
 
 pub trait SortedInsertBinaryBy<T>: SortedInsertBy<T> {
-    /// Insert elements to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection by a specific comparator and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     fn sorted_insert_binary_by<F: FnMut(&T, &T) -> Ordering>(
         &mut self,
         element: T,
@@ -144,7 +145,7 @@ pub trait SortedInsertBinaryBy<T>: SortedInsertBy<T> {
 }
 
 pub trait SortedInsertBinaryByKey<T>: SortedInsertBinaryBy<T> {
-    /// Insert elements to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_binary_asc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -154,7 +155,7 @@ pub trait SortedInsertBinaryByKey<T>: SortedInsertBinaryBy<T> {
         self.sorted_insert_binary_by(element, |e, element| f(e).cmp(f(element)))
     }
 
-    /// Insert elements to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order by a specific key and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_binary_desc_by_key<A: Ord, F: FnMut(&T) -> &A>(
         &mut self,
@@ -166,13 +167,13 @@ pub trait SortedInsertBinaryByKey<T>: SortedInsertBinaryBy<T> {
 }
 
 pub trait SortedInsertBinary<T: Ord>: SortedInsertBinaryByKey<T> {
-    /// Insert elements to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in ascending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_asc_binary(&mut self, element: T) -> usize {
         self.sorted_insert_binary_asc_by_key(element, |element| element)
     }
 
-    /// Insert elements to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
+    /// Insert an element to this sorted collection in descending order and return the inserted index. Use binary search to find the index where a matching element could be inserted.
     #[inline]
     fn sorted_insert_desc_binary(&mut self, element: T) -> usize {
         self.sorted_insert_binary_desc_by_key(element, |element| element)
